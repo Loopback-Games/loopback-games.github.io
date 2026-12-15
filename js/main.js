@@ -92,7 +92,12 @@ function showCard(g) {
   $("crt-genre").textContent = g.genre;
   $("crt-platform").textContent = g.platform;
   const shot = $("crt-shot");
-  const img = $("crt-img");
+  let img = $("crt-img");
+  if (!img) {
+    img = document.createElement("img");
+    img.id = "crt-img";
+    shot.append(img);
+  }
   if (g.shot) {
     img.src = g.shot;
     img.alt = `${g.title} screenshot`;
