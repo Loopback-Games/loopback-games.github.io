@@ -14,7 +14,8 @@ default:
 setup:
     mise install
     npm ci --ignore-scripts --no-audit --no-fund
-    playwright install chromium
+    # CI runners also need Chromium's system libraries; a workstation already has them.
+    if [[ -n "${CI:-}" ]]; then playwright install --with-deps chromium; else playwright install chromium; fi
 
 # Format everything Prettier owns.
 fmt:
