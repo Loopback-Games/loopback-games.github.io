@@ -81,9 +81,16 @@ function buildList(ul, onPick) {
 
 const card = $("crt");
 let cardFor = null;
+// where focus goes back to when the card closes: whatever opened it (a list row, the Toy box button)
+let returnFocus = null;
+// a game asked for by id whose card has not opened yet; a desk that falls back mid-flight opens it
+let pendingBoot = null;
 const cardListeners = new Set();
 function showCard(g) {
   cardFor = g.id;
+  pendingBoot = null;
+  const from = document.activeElement;
+  if (from && from !== body && !card.contains(from)) returnFocus = from;
   g.colors.forEach((c, i) => card.style.setProperty(`--c${i + 1}`, c));
   card.dataset.status = g.status;
   $("crt-title").textContent = g.title;
@@ -145,6 +152,17 @@ function hideCard() {
   body.classList.remove("has-card");
   history.replaceState(null, "", location.pathname + location.search);
   cardListeners.forEach((f) => f());
+  // the card is inert now, so focus left inside it would fall to <body>
+  if (
+    card.contains(document.activeElement) ||
+    document.activeElement === body
+  ) {
+    const to = [returnFocus, toyboxBtn].find(
+      (t) => t?.isConnected && t.checkVisibility(),
+    );
+    to?.focus({ preventScroll: true });
+  }
+  returnFocus = null;
 }
 
 const toybox = $("toybox");
@@ -164,18 +182,17 @@ $("toybox-close").addEventListener("click", () => toybox.close());
 function boot(id) {
   const g = byId.get(id);
   if (!g) return;
-  if (desk3d) desk3d.bootById(id);
-  else showCard(g);
+  if (desk3d) {
+    pendingBoot = id;
+    desk3d.bootById(id);
+  } else showCard(g);
 }
 buildList($("toylist"), (id) => {
   toybox.close();
   boot(id);
 });
 
-$("crt-close").addEventListener("click", () => {
-  hideCard();
-  canvasEl.focus?.();
-});
+$("crt-close").addEventListener("click", () => hideCard());
 $("crt-eject").addEventListener("click", () => {
   if (desk3d) desk3d.eject();
   else hideCard();
@@ -364,6 +381,9 @@ function fallBack() {
   body.classList.add("no-gl");
   buildList($("fallback-list"), (id) => boot(id));
   body.dataset.desk = "fallback";
+  const g = byId.get(pendingBoot);
+  pendingBoot = null;
+  if (g) showCard(g);
 }
 
 if (renderer) {
@@ -2008,8 +2028,20 @@ function createDesk(renderer) {
   const moonTan = Math.tan(moon.angle) * 0.92;
   const moteWarm = new THREE.Color(),
     moteCool = new THREE.Color("#b8ccff");
+  // any failure while drawing, on the first frame or the thousandth, swaps the desk for the list
   function frame(now) {
     if (body.dataset.desk === "fallback") return;
+    try {
+      drawFrame(now);
+    } catch (err) {
+      reportDeskFailure(err);
+      fallBack();
+      return;
+    }
+    if (!body.dataset.desk) body.dataset.desk = "ready";
+    requestAnimationFrame(frame);
+  }
+  function drawFrame(now) {
     // the first rAF timestamp can predate the clock reading taken at start-up, so never step backwards
     const rawDt = Math.max(0, (now - last) / 1000);
     const dt = Math.min(1 / 20, rawDt);
@@ -2275,22 +2307,8 @@ function createDesk(renderer) {
     );
     camera.lookAt(cam.target);
 
-    if (body.dataset.desk) {
-      if (composer) composer.render(dt);
-      else renderer.render(scene, camera);
-    } else {
-      // the first frame is the proof the desk can draw at all; if it cannot, show the list
-      try {
-        if (composer) composer.render(dt);
-        else renderer.render(scene, camera);
-      } catch (err) {
-        reportDeskFailure(err);
-        fallBack();
-        return;
-      }
-      body.dataset.desk = "ready";
-    }
-    requestAnimationFrame(frame);
+    if (composer) composer.render(dt);
+    else renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
 
@@ -2298,7 +2316,16 @@ function createDesk(renderer) {
   return {
     bootById(id) {
       const b = bodies.find((x) => x.id === id);
-      if (!b) return;
+      if (!b) {
+        // a game without a toy on the desk still gets its card
+        if (docked) {
+          const d = docked;
+          undock(d);
+          sendHome(d);
+        }
+        showCard(byId.get(id));
+        return;
+      }
       if (b.state === "held") return;
       if (b.state === "fall") respawn(b);
       requestBoot(b);

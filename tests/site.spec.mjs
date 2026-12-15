@@ -220,6 +220,7 @@ test("keyboard alone can open the toy box, boot a game and close it", async ({
   await expect(title).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#crt")).toHaveAttribute("inert", "");
+  await expect(toyBox).toBeFocused();
 });
 
 test("reduced motion still boots a game", async ({ page }) => {
@@ -267,4 +268,78 @@ test("the 404 page links home and passes axe", async ({ page }) => {
     page.getByRole("link", { name: "Back to the desk" }),
   ).toHaveAttribute("href", "/");
   await expectNoAxeViolations(page, "404");
+});
+
+test("closing a card in the list fallback returns focus to its row", async ({
+  page,
+}) => {
+  await openDesk(page, "?nogl");
+  const row = page
+    .locator("#fallback-list")
+    .getByRole("button", { name: /^Scrapburn\b/ });
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#crt-title")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(row).toBeFocused();
+  await row.press("Enter");
+  await page.getByRole("button", { name: /close/i }).click();
+  await expect(row).toBeFocused();
+});
+
+test("a game without a toy still boots from the Toy box", async ({ page }) => {
+  await page.addInitScript(() => {
+    let list;
+    Object.defineProperty(window, "LOOPBACK_GAMES", {
+      configurable: true,
+      get: () => list,
+      set(v) {
+        list = [
+          ...v,
+          {
+            ...v[0],
+            id: "test-only",
+            title: "Toyless Test Game",
+            shot: null,
+          },
+        ];
+      },
+    });
+  });
+  await openDesk(page);
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "ready");
+  await bootFromToyBox(page, "Toyless Test Game");
+});
+
+test("a desk that stops drawing mid-session falls back and finishes the boot", async ({
+  page,
+}) => {
+  allowProblem(page, /draw failed in test/);
+  await page.addInitScript(() => {
+    for (const C of [
+      globalThis.WebGL2RenderingContext,
+      globalThis.WebGLRenderingContext,
+    ]) {
+      if (!C) continue;
+      for (const name of ["drawElements", "drawArrays"]) {
+        const real = C.prototype[name];
+        C.prototype[name] = function (...args) {
+          if (globalThis.__failDraw) throw new Error("draw failed in test");
+          return real.apply(this, args);
+        };
+      }
+    }
+  });
+  await openDesk(page);
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "ready");
+  const box = await openToyBox(page);
+  await box.getByRole("button", { name: /^Solitaire\b/ }).click();
+  await page.evaluate(() => {
+    globalThis.__failDraw = true;
+  });
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "fallback");
+  await expect(page.locator("#crt-title")).toHaveText("Solitaire");
+  await expect(page.locator("#fallback-list").getByRole("button")).toHaveCount(
+    9,
+  );
 });
