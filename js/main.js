@@ -1675,7 +1675,8 @@ function createDesk(renderer) {
     if (!press) return;
     const p = press;
     press = null;
-    if (held) release(cancel);
+    // a cancelled drag still drops the toy where it is; a cancelled tap boots nothing
+    if (held) release();
     else if (!cancel) requestBoot(p.body);
   };
   canvasEl.addEventListener("pointerup", () => endPress(false));
