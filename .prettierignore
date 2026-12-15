@@ -1,0 +1,7 @@
+vendor/
+package-lock.json
+test-results/
+playwright-report/
+.superpowers/
+mockups/
+docs/superpowers/specs/2026-08-24-landing-page-design.md

@@ -34,12 +34,14 @@
 ### Task 1: Promote the Workbench to the site root, with tooling and smoke tests
 
 **Files:**
+
 - Create: `mise.toml`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.prettierignore`, `playwright.config.mjs`, `tests/site.spec.mjs`
 - Create (moved from mockups): `index.html`, `style.css`, `js/main.js`, `js/toys.js`, `js/desk.js`, `js/screen.js`, `js/sound.js`, `js/kit.js`, `js/games.js`, `assets/shots/{nutshell-ninja-title,pinball,chess,solitaire,scrapburn-title,duskfall}.jpg`, `vendor/three/three.module.js`, `vendor/three/three.core.js`, `vendor/three/LICENSE`, `vendor/three/addons/**` (the 19 files below)
 - Modify: `justfile` (rewrite), `.gitignore`
 - Delete: `tools/`, `assets/hd/`, `assets/press-start-2p-latin.woff2`, `assets/press-start-2p-OFL.txt`, `.pa11y.json`
 
 **Interfaces:**
+
 - Produces: `document.body.dataset.desk` = `"ready"` once the 3D desk has rendered its first frame and toys are placed, or `"fallback"` when the list fallback is shown. Tests wait on this.
 - Produces: `window.LOOPBACK_GAMES` (classic script `js/games.js`), each `shot` path is `assets/shots/<file>.jpg`.
 - Produces: import map `{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}`.
@@ -70,10 +72,12 @@ Add-on files to vendor (from `mockups/shared/vendor/addons/`, same relative path
 ### Task 2: Fallbacks, motion, phone and accessibility
 
 **Files:**
+
 - Modify: `js/main.js` (fallback on any scene-setup failure), `tests/site.spec.mjs`
 - Possibly modify: `style.css`, `index.html` for axe findings
 
 **Interfaces:**
+
 - Consumes: Task 1 helpers, `body[data-desk]`.
 
 - [ ] **Step 1: Write the failing tests.**
@@ -95,6 +99,7 @@ Add-on files to vendor (from `mockups/shared/vendor/addons/`, same relative path
 ### Task 3: The 404 page
 
 **Files:**
+
 - Modify: `404.html` (rewrite), Create: `404.css`
 - Test: `tests/site.spec.mjs`
 
@@ -111,6 +116,7 @@ Add-on files to vendor (from `mockups/shared/vendor/addons/`, same relative path
 ### Task 4: CI, README and docs
 
 **Files:**
+
 - Modify: `.github/workflows/ci.yml` (rewrite), `README.md` (rewrite)
 
 - [ ] **Step 1: Workflow.** Triggers kept: push to `main`, `pull_request`, weekly `cron: "23 6 * * 1"`, `workflow_dispatch`. `permissions: contents: read`. One job named `ci`, `timeout-minutes: 20`: checkout (pinned, `persist-credentials: false`), mise-action (pinned), `just ci`. On failure, upload `test-results/` with `actions/upload-artifact` pinned by SHA (look up the current v7 release SHA with `gh api repos/actions/upload-artifact/git/ref/tags/<tag>`).

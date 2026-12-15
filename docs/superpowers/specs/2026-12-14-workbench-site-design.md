@@ -52,17 +52,17 @@ its details and its action.
 
 ## Catalogue
 
-| Id               | Title            | Status | Link                                              |
-| ---------------- | ---------------- | ------ | ------------------------------------------------- |
-| `nutshell-ninja` | Nutshell Ninja   | play   | https://loopback-games.github.io/nutshell-ninja/  |
-| `pinball`        | Loopback Pinball | play   | https://loopback-games.github.io/pinball/         |
-| `chess`          | Loopback Chess   | play   | https://loopback-games.github.io/chess/           |
-| `solitaire`      | Solitaire        | play   | https://loopback-games.github.io/solitaire/       |
-| `scrapburn`      | Scrapburn        | source | https://github.com/Loopback-Games/scrapburn       |
-| `duskfall`       | Duskfall         | soon   | —                                                 |
-| `null-protocol`  | Null Protocol    | soon   | —                                                 |
-| `roots-of-iron`  | Roots of Iron    | soon   | —                                                 |
-| `treeline`       | Treeline         | soon   | —                                                 |
+| Id               | Title            | Status | Link                                             |
+| ---------------- | ---------------- | ------ | ------------------------------------------------ |
+| `nutshell-ninja` | Nutshell Ninja   | play   | https://loopback-games.github.io/nutshell-ninja/ |
+| `pinball`        | Loopback Pinball | play   | https://loopback-games.github.io/pinball/        |
+| `chess`          | Loopback Chess   | play   | https://loopback-games.github.io/chess/          |
+| `solitaire`      | Solitaire        | play   | https://loopback-games.github.io/solitaire/      |
+| `scrapburn`      | Scrapburn        | source | https://github.com/Loopback-Games/scrapburn      |
+| `duskfall`       | Duskfall         | soon   | —                                                |
+| `null-protocol`  | Null Protocol    | soon   | —                                                |
+| `roots-of-iron`  | Roots of Iron    | soon   | —                                                |
+| `treeline`       | Treeline         | soon   | —                                                |
 
 Removed: Lost Wages (`/larry/`) and Looplings (`/looplings/`), which 404 and have
 no repository.
