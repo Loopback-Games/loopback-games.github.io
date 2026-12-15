@@ -343,3 +343,16 @@ test("a desk that stops drawing mid-session falls back and finishes the boot", a
     9,
   );
 });
+
+test("a software renderer draws the desk at half resolution", async ({
+  page,
+}) => {
+  // the suite runs on SwiftShader, which is fill-bound: full resolution there is a slideshow
+  await openDesk(page);
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "ready");
+  const { width, inner } = await page.evaluate(() => ({
+    width: document.getElementById("scene").width,
+    inner: innerWidth,
+  }));
+  expect(width).toBe(Math.round(inner / 2));
+});

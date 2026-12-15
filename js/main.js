@@ -271,11 +271,13 @@ function sniffGpu() {
     return "";
   }
 }
+// software rasterizers (SwiftShader, llvmpipe) pay for every pixel on the CPU, so the desk draws at half resolution there
+let softwareGl = false;
 function pickTier() {
-  if (forcedTier) return forcedTier;
   const gpu = sniffGpu() || "";
-  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu))
-    return "low";
+  softwareGl = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu);
+  if (forcedTier) return forcedTier;
+  if (softwareGl) return "low";
   if (coarse || Math.min(innerWidth, innerHeight) < 500) return "low";
   if (
     /nvidia|geforce|quadro|rtx|radeon rx|radeon pro|arc a\d|apple m\d (pro|max|ultra)/i.test(
@@ -1894,7 +1896,7 @@ function createDesk(renderer) {
     finishPass = null,
     aaPass = null;
   function pixelRatio() {
-    return Math.min(devicePixelRatio || 1, T.dpr);
+    return Math.min(devicePixelRatio || 1, T.dpr) * (softwareGl ? 0.5 : 1);
   }
   function buildPipeline() {
     if (composer) {
