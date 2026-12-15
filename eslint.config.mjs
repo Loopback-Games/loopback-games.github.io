@@ -30,7 +30,12 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["*.mjs", "tests/**/*.mjs"],
+    files: ["*.mjs"],
     languageOptions: { globals: globals.node },
+  },
+  // tests run in Node but hand callbacks to the page, so they see both sets
+  {
+    files: ["tests/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

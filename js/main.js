@@ -342,12 +342,45 @@ try {
 }
 
 let desk3d = null;
-if (!renderer) {
+
+/** Swap the desk for the plain list. Safe to call from any point before the first frame lands. */
+function fallBack() {
+  if (body.dataset.desk === "fallback") return;
+  desk3d = null;
+  if (renderer) {
+    try {
+      renderer.dispose();
+    } catch {
+      // the context is already gone; there is nothing left to release
+    }
+    renderer = null;
+  }
+  body.classList.remove("is-ready");
   body.classList.add("no-gl");
   buildList($("fallback-list"), (id) => boot(id));
   body.dataset.desk = "fallback";
+}
+
+if (renderer) {
+  // a context lost before the first frame means the desk never drew: show the list instead
+  canvasEl.addEventListener("webglcontextlost", () => {
+    if (!body.dataset.desk) fallBack();
+  });
+  try {
+    desk3d = createDesk(renderer);
+  } catch (err) {
+    reportDeskFailure(err);
+    fallBack();
+  }
 } else {
-  desk3d = createDesk(renderer);
+  fallBack();
+}
+
+/** Keep the failure visible to anyone debugging, without breaking the page. */
+function reportDeskFailure(err) {
+  setTimeout(() => {
+    throw err;
+  });
 }
 
 const hashId = location.hash.slice(1);
@@ -1971,6 +2004,7 @@ function createDesk(renderer) {
   const moteWarm = new THREE.Color(),
     moteCool = new THREE.Color("#b8ccff");
   function frame(now) {
+    if (body.dataset.desk === "fallback") return;
     // the first rAF timestamp can predate the clock reading taken at start-up, so never step backwards
     const rawDt = Math.max(0, (now - last) / 1000);
     const dt = Math.min(1 / 20, rawDt);
@@ -2236,9 +2270,21 @@ function createDesk(renderer) {
     );
     camera.lookAt(cam.target);
 
-    if (composer) composer.render(dt);
-    else renderer.render(scene, camera);
-    if (!body.dataset.desk) body.dataset.desk = "ready";
+    if (body.dataset.desk) {
+      if (composer) composer.render(dt);
+      else renderer.render(scene, camera);
+    } else {
+      // the first frame is the proof the desk can draw at all; if it cannot, show the list
+      try {
+        if (composer) composer.render(dt);
+        else renderer.render(scene, camera);
+      } catch (err) {
+        reportDeskFailure(err);
+        fallBack();
+        return;
+      }
+      body.dataset.desk = "ready";
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
 
 const TITLES = [
   "Nutshell Ninja",
@@ -35,6 +36,31 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(({ page }) => {
   expect(watch.get(page).found).toEqual([]);
 });
+
+/** Let one test expect a known message, e.g. three.js reporting a missing context. */
+function allowProblem(page, pattern) {
+  watch.get(page).allowed.push(pattern);
+}
+
+async function expectNoAxeViolations(page, state) {
+  // axe measures contrast from computed color, so let open/boot fades finish first
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.map(
+      (v) => `${state}: ${v.id} ${v.nodes.map((n) => n.target).join(" ")}`,
+    ),
+  ).toEqual([]);
+}
 
 async function openDesk(page, query = "?quality=low") {
   await page.goto(`/${query}`);
@@ -107,4 +133,129 @@ test("a deep link opens that game", async ({ page }) => {
 test("the high tier renders without errors", async ({ page }) => {
   await openDesk(page, "?quality=high");
   await expect(page.locator("body")).toHaveAttribute("data-desk", "ready");
+});
+
+test("?nogl shows the list fallback with all nine games and working cards", async ({
+  page,
+}) => {
+  await openDesk(page, "?nogl");
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "fallback");
+  const list = page.locator("#fallback-list");
+  await expect(list.getByRole("button")).toHaveCount(9);
+  await list.getByRole("button", { name: /^Loopback Chess\b/ }).click();
+  await expect(page.getByRole("link", { name: "Play now" })).toHaveAttribute(
+    "href",
+    "https://loopback-games.github.io/chess/",
+  );
+});
+
+test("a browser whose WebGL context fails gets the fallback", async ({
+  page,
+}) => {
+  allowProblem(page, /WebGL/i);
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      if (/webgl/i.test(type)) return null;
+      return real.call(this, type, ...rest);
+    };
+  });
+  await openDesk(page);
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "fallback");
+  await expect(page.locator("#fallback-list").getByRole("button")).toHaveCount(
+    9,
+  );
+});
+
+test("a desk that fails to draw falls back to the list", async ({ page }) => {
+  allowProblem(page, /draw failed in test/);
+  await page.addInitScript(() => {
+    for (const C of [
+      globalThis.WebGL2RenderingContext,
+      globalThis.WebGLRenderingContext,
+    ]) {
+      if (!C) continue;
+      for (const name of ["drawElements", "drawArrays"]) {
+        C.prototype[name] = () => {
+          throw new Error("draw failed in test");
+        };
+      }
+    }
+  });
+  await openDesk(page);
+  await expect(page.locator("body")).toHaveAttribute("data-desk", "fallback");
+  await expect(page.locator("#fallback-list").getByRole("button")).toHaveCount(
+    9,
+  );
+});
+
+test("keyboard alone can open the toy box, boot a game and close it", async ({
+  page,
+}) => {
+  await openDesk(page);
+  const toyBox = page.getByRole("button", { name: /toy box/i });
+  for (
+    let i = 0;
+    i < 20 && !(await toyBox.evaluate((b) => b === document.activeElement));
+    i++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(toyBox).toBeFocused();
+  await page.keyboard.press("Enter");
+  const row = page
+    .getByRole("dialog", { name: "Toy box" })
+    .getByRole("button", { name: /^Solitaire\b/ });
+  for (
+    let i = 0;
+    i < 20 && !(await row.evaluate((b) => b === document.activeElement));
+    i++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(row).toBeFocused();
+  await page.keyboard.press("Enter");
+  const title = page.locator("#crt-title");
+  await expect(title).toHaveText("Solitaire");
+  await expect(title).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#crt")).toHaveAttribute("inert", "");
+});
+
+test("reduced motion still boots a game", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openDesk(page);
+  await bootFromToyBox(page, "Treeline");
+  await expect(page.locator("#crt-shot")).toBeHidden();
+});
+
+test("a phone can boot a game and survive rotation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDesk(page);
+  await bootFromToyBox(page, "Nutshell Ninja");
+  await expect(page.getByRole("link", { name: "Play now" })).toBeInViewport();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await bootFromToyBox(page, "Loopback Pinball");
+});
+
+test("no axe violations on the desk", async ({ page }) => {
+  await openDesk(page);
+  await expectNoAxeViolations(page, "desk");
+});
+
+test("no axe violations in the open toy box", async ({ page }) => {
+  await openDesk(page);
+  await openToyBox(page);
+  await expectNoAxeViolations(page, "toy box");
+});
+
+test("no axe violations on an open card", async ({ page }) => {
+  await openDesk(page);
+  await bootFromToyBox(page, "Loopback Chess");
+  await expectNoAxeViolations(page, "card");
+});
+
+test("no axe violations on the fallback list", async ({ page }) => {
+  await openDesk(page, "?nogl");
+  await expectNoAxeViolations(page, "fallback");
 });
