@@ -2,23 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Loopback Games — small games, written by AI</title>
     <meta
       name="description"
-      content="An indie studio whose games are written by AI. Play them free in the browser, with the source for every one on GitHub."
+      content="Loopback Games makes small games, written by AI. Pick a toy up off the desk and boot its game."
     />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0b12" />
+    <meta name="theme-color" content="#1d1429" />
     <link rel="canonical" href="https://loopback-games.github.io/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Loopback Games" />
     <meta property="og:title" content="Loopback Games" />
-    <meta
-      property="og:description"
-      content="Small games, written by AI. Play them free in your browser."
-    />
+    <meta property="og:description" content="Small games, written by AI." />
     <meta property="og:url" content="https://loopback-games.github.io/" />
     <meta
       property="og:image"
@@ -34,213 +34,169 @@
 
     <link rel="icon" href="assets/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-    <link
-      rel="preload"
-      href="assets/press-start-2p-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
   </head>
-
   <body>
-    <a class="skip" href="#titles">Skip to the games</a>
-
-    <header class="hero">
-      <img
-        class="hero__mark"
-        src="assets/logo.png"
-        width="384"
-        height="384"
-        alt="The Loopback Games crest: a pixelated arrow curling back into its own tail inside a shield."
-      />
-      <h1 class="hero__wordmark">
-        <span class="sr-only">Loopback Games</span>
-        <span class="hero__letters" aria-hidden="true"
-          ><span class="knock knock--1">L</span><span>o</span
-          ><span class="knock knock--2">o</span
-          ><span class="knock knock--8">p</span
-          ><span class="knock knock--3">b</span><span>a</span><span>c</span
-          ><span class="knock knock--4">k</span>
-          <span class="knock knock--7">G</span
-          ><span class="knock knock--5">a</span><span>m</span><span>e</span
-          ><span class="knock knock--6">s</span></span
+    <header class="top" id="top">
+      <a class="brand" href="./">
+        <img src="assets/logo.png" alt="" width="40" height="40" />
+        <div class="brand-text">
+          <h1>Loopback Games</h1>
+          <span class="brand-tag">Small games, written by AI.</span>
+        </div>
+      </a>
+      <div class="tools">
+        <button
+          class="tool"
+          id="lamp-btn"
+          type="button"
+          title="Change the lamp"
         >
-        <span class="crew crew--pouncer actor--cat" aria-hidden="true"
-          ><span class="body"><i class="pixel"></i></span
-        ></span>
-      </h1>
-      <p class="hero__thesis">
-        Small games, written by AI.<br />
-        Play them free in your browser.
-      </p>
-
-      <p class="hero__status">
-        <span aria-hidden="true">&gt;</span> system ready<span
-          class="hero__caret"
-          aria-hidden="true"
-          >&#9646;</span
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="label">Warm lamp</span>
+        </button>
+        <button
+          class="tool"
+          id="sound-btn"
+          type="button"
+          aria-pressed="true"
+          title="Sound"
         >
-      </p>
-
-      <!-- The whole switch. No script: the checkbox holds the state and
-           body:has() reads it. It sits before everything it restyles so it can
-           be hidden without hiding what it controls. -->
-      <input class="sr-only upgrade__state" type="checkbox" id="upgrade" />
-      <label class="upgrade" for="upgrade">
-        <span aria-hidden="true">&#9650;</span> Upgrade graphics
-      </label>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+            <path
+              class="waves"
+              d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="label">Sound on</span>
+        </button>
+        <button
+          class="toybox-btn"
+          id="toybox-btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="toybox"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M3 9l2-5h14l2 5M3 9h18v11H3z M9 13h6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          Toy box
+        </button>
+      </div>
     </header>
 
     <main>
-      <section class="section" id="titles" aria-labelledby="titles-heading">
-        <h2 class="section__heading" id="titles-heading">
-          <span class="section__glyph" aria-hidden="true">&#9654;</span> Four
-          titles, all
-          <span class="loose"
-            >playable<span
-              class="crew crew--thief actor--skeleton"
-              aria-hidden="true"
-              ><span class="body"><i class="pixel"></i></span></span
-          ></span>
-          now
-        </h2>
+      <canvas
+        id="scene"
+        tabindex="-1"
+        aria-label="A game maker's desk at night. Each toy on the desk is one of our games. Use the Toy box button for a list."
+      ></canvas>
+      <div class="vignette" aria-hidden="true"></div>
 
-        <ul class="grid">
-          <li class="card card--wages">
-            <p class="card__route">/larry</p>
-            <h3 class="card__title">
-              <a
-                class="card__link"
-                href="https://loopback-games.github.io/larry/"
-                >Lost Wages</a
-              >
-            </h3>
-            <p class="card__hook">An original parser adventure</p>
-            <p class="card__body">
-              Type what you want to do and the town answers back. A strip of
-              neon in the desert that switches its lights off at dawn, and a
-              hero whose welcome turns out to have a shape. Written for adults.
-            </p>
-            <p class="card__actions">
-              <span class="button" aria-hidden="true">&#9654; Play</span>
-              <a class="source" href="https://github.com/Loopback-Games/larry"
-                >Source<span class="sr-only"> for Lost Wages</span></a
-              >
-            </p>
-          </li>
+      <p class="hint" id="hint">
+        Drag a toy onto the glowing pad to boot it, or just click one.
+      </p>
 
-          <li class="card card--pinball">
-            <p class="card__route">/pinball</p>
-            <h3 class="card__title">
-              <a
-                class="card__link"
-                href="https://loopback-games.github.io/pinball/"
-                >Loopback Pinball</a
-              >
-            </h3>
-            <p class="card__hook">A whole table in a browser tab</p>
-            <p class="card__body">
-              Three pop bumpers under the dome, a bank of drop targets, a
-              spinner in the left orbit and a kickback guarding the right
-              outlane. Every pixel is drawn and every sound is synthesised while
-              you play. Flippers work on a phone.
-            </p>
-            <p class="card__actions">
-              <span class="button" aria-hidden="true">&#9654; Play</span>
-              <a class="source" href="https://github.com/Loopback-Games/pinball"
-                >Source<span class="sr-only"> for Loopback Pinball</span></a
-              >
-            </p>
-          </li>
+      <aside
+        class="crt"
+        id="crt"
+        aria-labelledby="crt-title"
+        aria-hidden="true"
+        inert
+      >
+        <div class="crt-glass" id="crt-glass">
+          <!-- main.js adds the screenshot <img> once a game with one is booted -->
+          <figure class="crt-shot" id="crt-shot" hidden></figure>
+          <h2 id="crt-title" tabindex="-1"></h2>
+          <p class="crt-tagline" id="crt-tagline"></p>
+          <p class="crt-blurb" id="crt-blurb"></p>
+          <dl class="crt-meta">
+            <div>
+              <dt>Genre</dt>
+              <dd id="crt-genre"></dd>
+            </div>
+            <div>
+              <dt>Runs on</dt>
+              <dd id="crt-platform"></dd>
+            </div>
+          </dl>
+          <div class="crt-action" id="crt-action"></div>
+        </div>
+        <div class="crt-controls">
+          <span class="crt-led" aria-hidden="true"></span>
+          <button type="button" class="crt-key" id="crt-eject">
+            Eject toy
+          </button>
+          <button type="button" class="crt-key is-quiet" id="crt-close">
+            Close
+          </button>
+        </div>
+      </aside>
 
-          <li class="card card--looplings">
-            <p class="card__route">/looplings</p>
-            <h3 class="card__title">
-              <a
-                class="card__link"
-                href="https://loopback-games.github.io/looplings/"
-                >Looplings</a
-              >
-            </h3>
-            <p class="card__hook">Procedurally generated puzzling</p>
-            <p class="card__body">
-              Guide small, single-minded creatures to the exit on a budget of
-              eight skills. Every level is generated, then solved by the game
-              before you ever see it, so you are never handed one that cannot be
-              won. Twenty-two kilobytes, gzipped.
-            </p>
-            <p class="card__actions">
-              <span class="button" aria-hidden="true">&#9654; Play</span>
-              <a
-                class="source"
-                href="https://github.com/Loopback-Games/looplings"
-                >Source<span class="sr-only"> for Looplings</span></a
-              >
-            </p>
-          </li>
+      <dialog class="toybox" id="toybox" aria-labelledby="toybox-title">
+        <div class="toybox-head">
+          <h2 id="toybox-title">Toy box</h2>
+          <button
+            type="button"
+            class="toybox-close"
+            id="toybox-close"
+            aria-label="Close the toy box"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <p class="toybox-lede">
+          Every game on the desk. Pick one to boot it on the monitor.
+        </p>
+        <ul class="toylist" id="toylist"></ul>
+      </dialog>
 
-          <li class="card card--solitaire">
-            <p class="card__route">/solitaire</p>
-            <h3 class="card__title">
-              <a
-                class="card__link"
-                href="https://loopback-games.github.io/solitaire/"
-                >Solitaire</a
-              >
-            </h3>
-            <p class="card__hook">Klondike, dealt by a stylesheet</p>
-            <p class="card__body">
-              Every card face, pip layout and the cascade you get for winning is
-              a CSS rule; the JavaScript only tracks which card sits where. Drag
-              with a mouse, tap-and-tap on a phone, or play the whole thing on
-              Tab and Enter. Add a deal number to the URL to replay a shuffle
-              exactly.
-            </p>
-            <p class="card__actions">
-              <span class="button" aria-hidden="true">&#9654; Play</span>
-              <a
-                class="source"
-                href="https://github.com/Loopback-Games/solitaire"
-                >Source<span class="sr-only"> for Solitaire</span></a
-              >
-            </p>
-          </li>
-        </ul>
+      <section class="fallback" id="fallback" aria-label="Toy box">
+        <p class="fallback-lede">
+          This browser can't draw the 3D desk, so here is the toy box as a list.
+        </p>
+        <ul class="toylist" id="fallback-list"></ul>
       </section>
     </main>
 
-    <footer class="footer">
-      <p class="footer__meta">
-        <a href="https://github.com/Loopback-Games"
-          >github.com/Loopback-Games</a
-        >
-        <!-- The adventurer lives inside this separator so she is anchored to
-             the thing she hits, at every width, without a hard-coded
-             coordinate. It is the FIRST one deliberately: when the footer line
-             wraps, this is the only separator that stays on the top line, so
-             she can never end up standing on the line above. The pip is a
-             separate element because the dot is her positioning context and
-             must not move when the whip takes it. -->
-        <span class="footer__dot footer__dot--struck" aria-hidden="true"
-          ><span class="footer__pip">&#9642;</span
-          ><span
-            class="crew crew--adventurer actor--adventurer"
-            aria-hidden="true"
-            ><span class="body"><i class="pixel"></i></span></span
-          ><span class="crew crew--whip actor--whip" aria-hidden="true"
-            ><span class="body"><i class="pixel"></i></span></span
-        ></span>
-        <a
-          href="https://github.com/Loopback-Games/loopback-games.github.io/blob/main/LICENSE"
-          >MIT licence</a
-        >
-        <span class="footer__dot" aria-hidden="true"
-          ><span class="footer__pip">&#9642;</span></span
-        >
-        <span>&copy; 2026 Loopback Games</span>
-      </p>
-    </footer>
+    <script src="js/games.js"></script>
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>
