@@ -1,105 +1,74 @@
 # loopback-games.github.io
 
-The Loopback Games landing page. Three static files and a folder of assets,
-served straight from `main` by GitHub Pages at
+The Loopback Games landing page: **the Workbench**, a game-maker's desk at
+night, drawn in three.js. Every game is a toy on the desk. Pick one up and drop
+it on the CRT to boot its card, with a screenshot, a blurb and a link to play.
+Served straight from `main` by GitHub Pages at
 <https://loopback-games.github.io/>.
 
 ## Rules this repo keeps
 
-- **No JavaScript.** Not a `<script>` tag, not an inline handler. CI fails the
-  build if one appears.
-- **No build step.** What is committed is what is served.
-- **No external requests at runtime.** The font is self-hosted, the images are
-  local. The page renders with the network cut after first load.
+- **No build step.** What is committed is what is served. The JavaScript is
+  plain ES modules loaded through an import map.
+- **No external requests at runtime.** three.js r187 (MIT) is vendored under
+  `vendor/three/` with only the add-ons the desk uses; the images are local and
+  the fonts are the system's.
+- **Every game is reachable without WebGL.** The Toy box button lists them all,
+  and a browser that cannot draw the desk gets the same list instead.
 
 ## Layout
 
 ```
-index.html    the page
-404.html      not-found page, same stylesheet
-style.css     all of it
-assets/       logo, favicons, social card, the pixel font and its licence
+index.html            the Workbench
+404.html, 404.css     not-found page in the same look, links home
+style.css             page styles
+js/                   the Workbench modules and games.js (the catalogue)
+vendor/three/         three.js r187 core + only the add-ons used (MIT)
+assets/               logo, favicons, social card, shots/ (game screenshots)
+tests/                Playwright suite with axe
 ```
 
 ## Working on it locally
 
+The toolchain is pinned in `mise.toml` and the commands live in the `justfile`.
+
 ```sh
+just setup     # mise install, npm ci, Playwright's Chromium
 just serve     # http://127.0.0.1:8765
-just check     # zero-JS guard, link check, accessibility audit
+just ci        # everything CI runs: lint, html, links, test
 ```
 
-Without `just`, `python3 -m http.server 8765` does the same job.
-
-## The crew
-
-Twelve of them, loose on the page, no two alike: a cat, a slime, two skeletons,
-a knight, a wizard, a noir type in a hat, a blob, a ball — plus a helmet, a
-sword and a magic bolt that are not attached to anyone for long.
-
-| Who      | Where        | What they get up to                                                                |
-| -------- | ------------ | ---------------------------------------------------------------------------------- |
-| Cat      | The wordmark | Pounces along the letters, which flinch under it, then sits down and washes        |
-| Slime    | The hero     | Bounces across, misjudges one, lands flat and needs a moment                       |
-| Skeleton | The heading  | Drags the word "playable" out of the sentence and drops it                         |
-| Knight   | Lost Wages   | Wrenches the `Play` button out of the card and hurls it — **his helmet comes off** |
-| Blob     | Pinball      | Rides the card's right frame down like a banister, sideways                        |
-| Ball     | Looplings    | Rolls the card's length and shoulders it out of true                               |
-| Wizard   | Footer rule  | **Fires a bolt** down the rule                                                     |
-| Skeleton | Footer rule  | Takes the bolt, folds up, reassembles, comes back for more                         |
-| Hat guy  | Footer rule  | **Throws a sword** the other way                                                   |
-
-Nobody shares a clock. The periods are **7, 11, 13, 17, 19, 23, 29 and 31
-seconds** — coprime, so the combination on screen takes over four million
-seconds to come round again. There is no sequence to sit through and no loop
-point to notice.
-
-Each character is anchored **inside** the element it torments — the thief is a
-child of the `<span>` around the word, the helmet tracks the head it sits on —
-so wherever the layout puts that element, its resident goes too. Contact is
-exact from 360px to 2560px without one hard-coded coordinate.
-
-Three properties the page has to keep, and the tests that hold it to them:
-
-- **Nothing is clickable that should not be.** The crew is `pointer-events:
-none` and `aria-hidden`; a sweep of 63 moments at six widths confirms no crew
-  element ever captures a point. The `Play` elements were already decorative
-  spans — the whole card is the link — so throwing one breaks no control.
-- **Nothing moves the layout.** Every antic is `translate`, `rotate` or
-  `scale`. The card's shove uses `rotate` alone so it never fights the hover
-  `translate`.
-- **Nothing scrolls sideways.** `main` and the footer clip on the x axis only.
-
-### Why the art is hand-drawn
-
-Asset packs from sites like CraftPix are tempting and wrong for this repo. Their
-freebie licence forbids redistributing the source files "in a manner that would
-make some or all of the art files useable to another end user" — which is
-precisely what a public repo serving raw files over Pages does. It would also
-mislabel their art as MIT. So the cast is drawn here, as pixel matrices in
-`tools/sprites/*.txt`, expanded into box-shadow CSS by
-`tools/build-sprites.py` and pasted between the `SPRITES:` markers in
-`style.css`. Edit the matrix, not the CSS:
-
-```sh
-just sprites   # rewrite the generated block
-just check     # includes a check that the block is not stale
-```
-
-That staleness check is not ceremony: it has already caught a search-and-replace
-that reached into the generated block and moved a pixel of the cat.
-
-Under `prefers-reduced-motion` the whole thing stops and the crew becomes a
-still tableau perched around an entirely readable page.
+`just html` runs the W3C Nu Html Checker in Docker. Without `just`,
+`python3 -m http.server 8765` serves the site just as well.
 
 ## Adding a game
 
-1. Copy one of the three `<li class="card">` blocks in `index.html`.
-2. Change the accent class (`card--wages`, `card--pinball`, `card--looplings`)
-   to a new one, and add a matching `--accent` rule in `style.css` next to the
-   others.
-3. Update the count in the `#titles` heading, which is written out in words.
+1. Add one entry to `js/games.js`. `status` is `play` (runs in the browser,
+   `url` launches it), `source` (`url` points at the repository) or `soon` (no
+   link yet).
+2. Put a screenshot in `assets/shots/` and point the entry's `shot` at it, or
+   leave `shot: null`.
+3. To put it on the desk, add a toy builder to `TOY_BUILDERS` in `js/toys.js`
+   and give its id a slot in both `LAYOUTS` tables (`wide` and `tall`) in
+   `js/main.js`. Those tables are sized for nine toys today. A game without a
+   builder still shows in the Toy box, just not on the desk.
+4. Add its title, in order, to `TITLES` in `tests/site.spec.mjs`.
 
-The grid reflows on its own; no other change is needed.
+## Quality and fallbacks
+
+The desk picks a quality tier from the GPU it finds: `high` for discrete
+graphics, `low` for software rendering and phones, `medium` otherwise. On
+`medium` and `high` it steps down a tier if frames stay slow. Force one with
+`?quality=high`, `?quality=medium` or `?quality=low`.
+
+`?nogl` skips WebGL and shows the plain list, which is what a browser without
+WebGL, or one whose desk fails to draw its first frame, gets anyway.
+
+Reduced motion keeps the desk but sets the toys straight down instead of
+dropping them in, stills the camera sway and the idle spins, and boots a game
+almost instantly.
+
+A game can be opened directly by its id: `/#chess`.
 
 ## Where the crest comes from
 
@@ -118,7 +87,7 @@ magick loopback_games.png \
 
 ## Credits
 
-Press Start 2P by CodeMan38, used under the SIL Open Font License 1.1. The
-licence travels with the font in `assets/press-start-2p-OFL.txt`.
+three.js by its authors, used under the MIT License; its license travels with
+it in `vendor/three/LICENSE`.
 
 Everything else is MIT licensed. See [LICENSE](LICENSE).

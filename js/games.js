@@ -1,4 +1,4 @@
-// The one game list every mockup reads. Load with a plain <script> tag; it sets
+// The one game list the site reads. Load with a plain <script> tag; it sets
 // window.LOOPBACK_GAMES so the pages also work from file:// and python's http.server.
 //
 // status: "play"   -> runs in the browser today, `url` launches it
