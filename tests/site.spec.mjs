@@ -259,3 +259,12 @@ test("no axe violations on the fallback list", async ({ page }) => {
   await openDesk(page, "?nogl");
   await expectNoAxeViolations(page, "fallback");
 });
+
+test("the 404 page links home and passes axe", async ({ page }) => {
+  await page.goto("/404.html");
+  await expect(page.locator("h1")).toHaveText("404");
+  await expect(
+    page.getByRole("link", { name: "Back to the desk" }),
+  ).toHaveAttribute("href", "/");
+  await expectNoAxeViolations(page, "404");
+});
